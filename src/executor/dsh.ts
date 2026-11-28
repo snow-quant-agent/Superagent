@@ -2,7 +2,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import type { Agent } from '@deepseek-ai/dsh-agent'
-import { mkdir, rmdir, stat } from 'node:fs/promises'
+import { mkdir, rm, rmdir, stat } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { key, latestAssignment, latestReport, liveTicket, runningAssignment, threadKey, waitsForPerson } from '../core/index.ts'
 import type { AssessmentOutcome, Assignment, Engine, EngineForExecutor, Execution, Executor, Mandate, PolicyEffect, Ticket, TicketInput, Trigger }
@@ -737,6 +737,25 @@ export class DshExecutor implements Executor {
    * person, are left to the person until the Assignment ends. They hold no slot and run past any limit; their ends are
    * collected, so none wakes the worker outside a slot, and the worker reads of each at its next turn.
    */
+  /**
+   * Removes a finished Ticket's work directory. A git worktree is a full checkout, so leaving one per Ticket duplicates the
+   * whole repository on disk; the branch keeps the work, and a directory with uncommitted changes is left alone.
+   */
+  async cleanup(ticket: Ticket): Promise<void> {
+    if (!this.host.store.settings().executor.cleanupOnEnd) return
+    const dir = ticket.execution?.directory
+    if (!dir || !dir.startsWith(executionRoot(this.host.store.settings(), this.host.machine.stateDir))) return
+    const exists = await stat(dir).then(() => true, () => false)
+    if (!exists) return
+    const git = (argv: string[], cwd: string) => runAsWorker(this.host.context.subprocess, ['git', ...argv], cwd,
+      AbortSignal.any([this.host.lifetime, AbortSignal.timeout(60_000)]))
+    const dirty = await git(['-C', dir, 'status', '--porcelain'], dir).then(out => out.trim(), () => 'dirty')
+    if (dirty) return
+    const house = this.host.store.settings().executor.house
+    if (house) await git(['-C', house, 'worktree', 'remove', '--force', dir], house)
+      .catch(() => rm(dir, { recursive: true, force: true }))
+    else await rm(dir, { recursive: true, force: true })
+  }
   private handOff(ticketId: string, agent: Agent): void {
     // Log entries a worker left wait for review: tell the main Session, so they do not sit unseen.
     const waiting = this.host.store.tickets.get(ticketId)?.pendingLogs ?? []

@@ -142,6 +142,8 @@ export class Runtime extends Service implements SourceHost {
             const ticketId = event.data.ticketId
             const worker = `worker-${ticketId}`
             if (!store.tickets.get(ticketId)?.assignee) void this.sessions.archive(worker)
+            const finished = store.tickets.get(ticketId)
+            if (finished) void this.executor.cleanup(finished)
           }
           const notice = this.quiet ? undefined : eventNotice(event, id => store.tickets.get(id))
           if (notice) sessions.notify(...notice)

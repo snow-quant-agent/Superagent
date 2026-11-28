@@ -109,6 +109,8 @@ export const ExecutorConfigSchema = z.object({
   house: z.string().trim().default(''),
   /** Kept so settings saved before a Session could be assigned directly still parse; no longer used. */
   desks: z.array(z.record(z.string(), z.unknown())).default([]),
+  /** Remove a finished Ticket's work directory, so worktrees do not pile up; a directory with uncommitted work is kept. */
+  cleanupOnEnd: z.boolean().default(true),
   /** A Session must be chosen before a Ticket runs; without this, a Ticket without one opens its own worker Session. */
   requireAssignee: z.boolean().default(false),
   /** The Session new Tickets are assigned to when nothing names one: any Session id, or empty for a per-Ticket worker. */
