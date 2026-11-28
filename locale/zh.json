@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Superagent",
-    "description": "监听单个 GitHub 仓库，把获授权的请求转为 Ticket，并在各自的 DSH 会话中执行。"
+    "description": "面向 agent 工作的工单式项目管理系统：扫描本机会话，把还需要处理的事变成工单，用工单绑定的会话执行，并留下检查项、优先级、工作日志与评审记录。面板含概览、来源、工单、会话、设置；是否完成由人决定。",
+    "detail": "docs/DETAIL.md"
   }
 }

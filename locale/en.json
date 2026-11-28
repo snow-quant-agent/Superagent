@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Superagent",
-    "description": "Watch one GitHub repository, turn authorized requests into Tickets, and execute each in its own DSH Session."
+    "description": "Ticket-based project management for agent work: it scans the Sessions on this machine, turns the ones that still need work into Tickets, runs each Ticket in a Session you choose, and keeps a log, a checklist, a priority and a review trail. The panel has Overview, Sources, Tickets, Sessions and Settings; work is finished only when a person says so.",
+    "detail": "docs/DETAIL.md"
   }
 }
